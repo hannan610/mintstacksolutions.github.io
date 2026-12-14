@@ -80,7 +80,7 @@
       '&vcon=meet';
   }
 
-  // Forms -> email via FormSubmit
+  // Forms -> Google Apps Script backend (fallback: FormSubmit email)
   $$('form[data-form]').forEach(function (form) {
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -108,10 +108,27 @@
           Budget: data.budget, Message: data.message, Page: location.href, _replyto: data.email, _template: 'table'
         };
       }
-      if (!C.formEmail) {
+      if (!C.formEmail && !C.scriptUrl) {
         msg.textContent = 'Form email is not set up yet. Please message us on WhatsApp.'; msg.classList.add('err'); return;
       }
-      btn.disabled = true; var old = btn.textContent; btn.textContent = 'Sending...';
+      btn.disabled = true; var old = btn.textContent; btn.textContent = kind === 'meeting' ? 'Booking...' : 'Sending...';
+      var done = function () { btn.disabled = false; btn.textContent = old; };
+      if (C.scriptUrl) {
+        var body = { kind: kind, page: location.href };
+        Object.keys(data).forEach(function (k) { body[k] = data[k]; });
+        fetch(C.scriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json(); }).then(function (res) {
+            if (!res.ok) { msg.textContent = res.error || 'Something went wrong. Please try again or WhatsApp us.'; msg.classList.add('err'); return; }
+            form.reset();
+            $$('input[name="timezone"]', form).forEach(function (el) { el.value = tz; });
+            msg.textContent = kind === 'meeting'
+              ? 'Booked! A Google Calendar invitation with your Google Meet link is on its way to your inbox.'
+              : 'Thank you! We received your message and will reply within a few hours.';
+            msg.classList.add('ok');
+          }).catch(function () { msg.textContent = 'Something went wrong. Please try again or WhatsApp us.'; msg.classList.add('err'); })
+          .then(done);
+        return;
+      }
       fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.formEmail), {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload)
       }).then(function (r) { return r.json(); }).then(function (res) {
@@ -122,11 +139,10 @@
             ? 'Booked! Your Google Meet invitation will arrive in your inbox shortly.'
             : 'Thank you! We received your message and will reply within a few hours.';
           msg.classList.add('ok');
-          if (window.gtag) gtag('event', 'generate_lead', { form: kind });
         } else { throw new Error(res.message || 'Failed'); }
       }).catch(function () {
         msg.textContent = 'Something went wrong. Please try again or WhatsApp us.'; msg.classList.add('err');
-      }).then(function () { btn.disabled = false; btn.textContent = old; });
+      }).then(done);
     });
   });
 
