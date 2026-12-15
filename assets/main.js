@@ -44,7 +44,10 @@
 
 
   /* ================= Motion ================= */
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Phones/tablets get a lightweight mode: native scrolling, content shown at once, no scroll-driven effects
+  var lite = window.matchMedia('(max-width: 920px), (hover: none) and (pointer: coarse)').matches;
+  if (lite) document.documentElement.classList.add('lite');
+  var reduce = lite || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var lenis = null;
   if (!reduce && window.Lenis) {
     lenis = new Lenis({ duration: 1.25, easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, smoothWheel: true });
@@ -83,7 +86,7 @@
   if (location.hash === '#contact') setTimeout(flashForm, 600);
 
   // Split headings into words
-  $$('.split-hero, .split').forEach(function (h) {
+  if (!lite) $$('.split-hero, .split').forEach(function (h) {
     var i = 0;
     var walk = function (node) {
       Array.prototype.slice.call(node.childNodes).forEach(function (n) {

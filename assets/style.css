@@ -404,3 +404,15 @@ body.ms-open .wa-float{opacity:0;pointer-events:none;transition:opacity .2s}
 .hero.ms-lift{overflow-x:clip;overflow-y:visible}
 .ms-hb{display:flex;align-items:center;gap:8px}
 .ms-opt{padding:9px 12px}
+
+/* ===== Mobile lite mode: render instantly, no heavy GPU effects ===== */
+html.lite .reveal,html.lite .reveal.in{opacity:1!important;transform:none!important;transition:none!important}
+html.lite .split-hero .w>span,html.lite .split .w>span{transform:none!important;transition:none!important}
+html.lite .orb{filter:none;animation:none!important;will-change:auto;opacity:.55}
+html.lite .cursor-glow{display:none}
+html.lite [data-speed]{transform:none!important}
+html.lite .nav.scrolled{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.94)}
+html.lite .hero-form,html.lite .wa-float,html.lite .nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lite .wa-float{animation:none!important}
+html.lite .wa-float::before{animation:none!important;display:none}
+html.lite .mq-track{animation-duration:70s}
