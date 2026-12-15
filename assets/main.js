@@ -64,6 +64,22 @@
     });
   }
 
+  // Mobile / no-Lenis: smooth-scroll in-page links; "Book" lands on the booking form itself
+  if (!lenis) {
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('a[href*="#"]'); if (!a) return;
+      var h = a.getAttribute('href'), i = h.indexOf('#'), id = h.slice(i + 1);
+      if (!id || id === 'contact' || new URL(h, location.href).pathname !== location.pathname) return;
+      var t = document.getElementById(id); if (!t) return;
+      if (id === 'book' && lite) t = t.querySelector('.book-card') || t;
+      ev.preventDefault();
+      document.body.classList.remove('menu-open');
+      var y = t.getBoundingClientRect().top + (window.scrollY || pageYOffset) - (id === 'book' && lite ? 16 : 76);
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      history.replaceState(null, '', '#' + id);
+    });
+  }
+
   // "Get a proposal" -> bring the proposal form into view and blink it 3 times
   var flashForm = function () {
     var box = document.getElementById('contact'); if (!box) return false;
