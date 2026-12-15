@@ -341,3 +341,66 @@ h3{font-size:1.12rem;font-weight:600}
 .wa-float svg{width:26px;height:26px}
 .wa-float b{font-size:.94rem}
 @media (max-width:600px){.wa-float{padding:0;width:58px;height:58px;gap:0;justify-content:center}.wa-float span{display:none}.wa-float svg{width:30px;height:30px}}
+/* v7 multi-select services + meet link box */
+.fld{display:grid;gap:6px;font-size:.83rem;font-weight:500;color:var(--muted);min-width:0}
+.ms .cs-btn{font-weight:500}
+.ms:not(.has) .ms-lab{color:var(--muted)}
+.ms-panel{padding:6px;max-height:320px}
+.ms-opt{display:flex!important;grid-template-columns:none;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:.92rem;color:var(--txt);transition:background .2s}
+.ms-opt:hover{background:rgba(62,226,182,.08)}
+.ms-opt input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+.ms-opt i{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid rgba(255,255,255,.28);display:grid;place-items:center;transition:background .2s,border-color .2s}
+.ms-opt i::after{content:"";width:9px;height:5px;border-left:2px solid #04140e;border-bottom:2px solid #04140e;transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .2s var(--ease)}
+.ms-opt input:checked+i{background:var(--mint);border-color:var(--mint)}
+.ms-opt input:checked+i::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+.ms-opt input:checked~span{color:var(--mint);font-weight:600}
+.ms-opt input:focus-visible+i{box-shadow:0 0 0 3px rgba(62,226,182,.3)}
+.ms-add{display:flex;gap:8px;padding:8px 6px 4px;margin-top:4px;border-top:1px solid var(--line);position:sticky;bottom:-6px;background:#0b0f0d}
+.ms-add input{flex:1;min-width:0;padding:9px 12px!important;font-size:.88rem!important}
+.ms-add button{flex:none;font:inherit;font-size:.86rem;font-weight:600;padding:0 14px;border-radius:9px;border:1px solid rgba(62,226,182,.4);background:rgba(62,226,182,.1);color:var(--mint);cursor:pointer;transition:background .2s}
+.ms-add button:hover{background:rgba(62,226,182,.2)}
+.meet-done{margin-top:2px;padding:16px;border-radius:14px;border:1px solid rgba(62,226,182,.35);background:rgba(62,226,182,.06);display:grid;gap:10px}
+.meet-done[hidden]{display:none}
+.md-l{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.md-row{display:flex;gap:8px;align-items:center}
+.md-link{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:11px 14px;border-radius:10px;background:#050806;border:1px solid var(--line);color:var(--mint);font-weight:600;font-size:.95rem}
+.md-link:hover{border-color:var(--mint)}
+.md-copy{flex:none;font:inherit;font-weight:700;font-size:.88rem;padding:11px 16px;border-radius:10px;border:0;cursor:pointer;color:#04140e;background:linear-gradient(120deg,#4FF0C4,#16A57F)}
+.meet-done p{margin:0;font-size:.86rem;line-height:1.55;color:var(--muted)}
+.meet-done p b{color:var(--txt);font-weight:600}
+.ms,.ms .cs-btn{min-width:0;max-width:100%}
+.ms .cs-btn .ms-lab{flex:1;min-width:0;text-align:left}
+.row2>*{min-width:0}
+.meet-done,.meet-done>*{min-width:0}.book-card .form>*{min-width:0}
+.md-link{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.book-card{overflow:visible}
+.ms .ms-panel{max-height:min(470px,72vh)}
+.ms.open{z-index:40}
+.ms-lift{position:relative;z-index:6!important}
+body.ms-open .wa-float{opacity:0;pointer-events:none;transition:opacity .2s}
+.ms .ms-panel{left:auto;right:0;min-width:100%;width:max-content;max-width:min(330px,calc(100vw - 40px))}.ms-opt span{white-space:nowrap}
+@media (max-width:600px){.ms .ms-panel{left:0;right:0;width:auto;max-width:none}.ms-opt span{white-space:normal}}
+/* v8 ms header / custom toggle / footer */
+.ms .ms-panel{padding:0 6px 6px;max-height:min(520px,78vh)}
+.ms-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:10px 6px 8px 12px;background:#0b0f0d;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ms-x{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);font-size:1.15rem;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.ms-x:hover{border-color:var(--mint);color:var(--mint);background:rgba(62,226,182,.08)}
+.ms-ctog{border-top:1px solid var(--line);border-radius:0 0 9px 9px;margin-top:4px;padding-top:12px}
+.ms-ctog span{color:var(--muted)}
+.ms-foot{position:sticky;bottom:-6px;background:#0b0f0d;padding:8px 4px 6px;display:grid}
+.ms-add{display:flex;gap:8px;padding:0;margin:0;border:0;position:static;background:none}
+.ms-add[hidden]{display:none}
+.ms-done[hidden]{display:none}
+.ms-done{font:inherit;font-weight:700;font-size:.92rem;padding:11px;border-radius:10px;border:0;cursor:pointer;color:#04140e;background:linear-gradient(120deg,#4FF0C4,#16A57F);transition:filter .2s}
+.ms-done:hover{filter:brightness(1.08)}
+.ms-add .ms-addbtn{background:linear-gradient(120deg,#4FF0C4,#16A57F);color:#04140e;border:0;padding:0 18px}
+.ms-add.shake{animation:msShake .35s}
+@keyframes msShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.ms-opt{position:relative}.ms-opt input{left:12px;top:50%}
+/* proposal form blink */
+#contact.flash{animation:formBlink .6s ease-in-out 3}
+@keyframes formBlink{0%,100%{box-shadow:0 0 0 0 rgba(62,226,182,0);border-color:var(--line)}50%{box-shadow:0 0 0 4px rgba(62,226,182,.55),0 0 46px 6px rgba(62,226,182,.35);border-color:var(--mint)}}
+/* v9: Done on top, no clipping by hero */
+.hero.ms-lift{overflow-x:clip;overflow-y:visible}
+.ms-hb{display:flex;align-items:center;gap:8px}
+.ms-opt{padding:9px 12px}

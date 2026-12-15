@@ -61,6 +61,27 @@
     });
   }
 
+  // "Get a proposal" -> bring the proposal form into view and blink it 3 times
+  var flashForm = function () {
+    var box = document.getElementById('contact'); if (!box) return false;
+    var r = box.getBoundingClientRect(), inView = r.top >= 70 && r.bottom <= innerHeight;
+    var y = (window.scrollY || pageYOffset) + r.top - Math.max(90, (innerHeight - r.height) / 2);
+    if (!inView) { if (lenis) lenis.scrollTo(Math.max(0, y), { duration: .9 }); else window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
+    setTimeout(function () {
+      box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+      setTimeout(function () { box.classList.remove('flash'); var n = box.querySelector('input[name="name"]'); if (n && innerWidth > 920) n.focus({ preventScroll: true }); }, 1900);
+    }, inView ? 0 : 850);
+    return true;
+  };
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href="#contact"]'); if (!a) return;
+    if (!document.getElementById('contact')) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    var menu = document.querySelector('.nav.open, body.menu-open'); if (menu) { var bg = document.querySelector('[data-burger], .burger'); bg && bg.click(); }
+    flashForm(); history.replaceState(null, '', '#contact');
+  }, true);
+  if (location.hash === '#contact') setTimeout(flashForm, 600);
+
   // Split headings into words
   $$('.split-hero, .split').forEach(function (h) {
     var i = 0;
@@ -192,6 +213,86 @@
   });
   document.addEventListener('click', closeCs);
 
+  // Multi-select services with checkboxes + custom entries
+  var msClosers = [];
+  $$('[data-ms]').forEach(function (wrap) {
+    var btn = wrap.querySelector('.cs-btn'), lab = wrap.querySelector('.ms-lab'), panel = wrap.querySelector('.ms-panel');
+    var hidden = wrap.querySelector('input[type=hidden]'), optsBox = wrap.querySelector('.ms-opts');
+    var tog = wrap.querySelector('[data-custom-toggle]'), addBox = wrap.querySelector('.ms-add');
+    var addIn = addBox.querySelector('input'), addBtn = wrap.querySelector('.ms-addbtn'), doneBtn = wrap.querySelector('.ms-done');
+    var defaults = $$('.ms-opt input', optsBox).map(function (c) { return c.checked; });
+    var lift = [];
+    var setLift = function (on) {
+      var el = wrap.parentElement;
+      while (on && el && el !== document.body && el.tagName !== 'MAIN') { el.classList.add('ms-lift'); lift.push(el); el = el.parentElement; }
+      if (!on) { lift.forEach(function (e) { e.classList.remove('ms-lift'); }); lift = []; }
+      document.body.classList.toggle('ms-open', on);
+    };
+    var update = function () {
+      var vals = $$('.ms-opt input', optsBox).filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+      hidden.value = vals.join(', ');
+      lab.textContent = vals.length ? vals.join(', ') : 'Select services';
+      wrap.classList.toggle('has', vals.length > 0);
+    };
+    var setCustom = function (on) {
+      tog.checked = on; addBox.hidden = !on; doneBtn.hidden = on;
+      if (on) setTimeout(function () { addIn.focus(); fit(); }, 30); else addIn.value = '';
+    };
+    var fit = function () {
+      var r = panel.getBoundingClientRect(), navB = 84;
+      var need = Math.min(r.bottom + 16 - innerHeight, r.top - navB);
+      if (need > 0) {
+        var cur = lenis ? (lenis.targetScroll != null ? lenis.targetScroll : lenis.scroll) : (window.scrollY || pageYOffset);
+        if (lenis) lenis.scrollTo(cur + need, { duration: .6 }); else window.scrollTo({ top: cur + need, behavior: 'smooth' });
+      }
+    };
+    var close = function () {
+      if (!wrap.classList.contains('open')) return;
+      wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); setLift(false); setCustom(false);
+    };
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (wrap.classList.contains('open')) { close(); return; }
+      closeCs(); msClosers.forEach(function (f) { f(); });
+      wrap.classList.remove('up');
+      wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); setLift(true);
+      setTimeout(fit, 40);
+    });
+    panel.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    optsBox.addEventListener('change', update);
+    tog.addEventListener('change', function () { setCustom(tog.checked); });
+    var add = function () {
+      var v = addIn.value.trim().replace(/\s+/g, ' ').slice(0, 60);
+      if (!v) { addIn.focus(); addBox.classList.add('shake'); setTimeout(function () { addBox.classList.remove('shake'); }, 400); return; }
+      var exist = $$('.ms-opt input', optsBox).filter(function (c) { return c.value.toLowerCase() === v.toLowerCase(); })[0];
+      if (exist) { exist.checked = true; }
+      else {
+        var l = document.createElement('label'); l.className = 'ms-opt custom';
+        var c = document.createElement('input'); c.type = 'checkbox'; c.value = v; c.checked = true;
+        var sp = document.createElement('span'); sp.textContent = v;
+        l.appendChild(c); l.appendChild(document.createElement('i')); l.appendChild(sp);
+        optsBox.appendChild(l);
+      }
+      update(); setCustom(false); fit();
+    };
+    addBtn.addEventListener('click', add);
+    addIn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); add(); } });
+    doneBtn.addEventListener('click', function () { close(); btn.focus(); });
+    wrap.querySelector('.ms-x').addEventListener('click', function () { close(); btn.focus(); });
+    msClosers.push(close);
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(); });
+    var form = wrap.closest('form');
+    form && form.addEventListener('reset', function () {
+      setTimeout(function () {
+        $$('.ms-opt.custom', optsBox).forEach(function (l) { l.remove(); });
+        $$('.ms-opt input', optsBox).forEach(function (c, i) { c.checked = !!defaults[i]; });
+        update(); close();
+      }, 0);
+    });
+    update();
+  });
+
   // Booking: Google Calendar appointment schedule embed if configured
   var embed = $('[data-booking-embed]'), bform = $('[data-booking-form]');
   if (C.bookingUrl && embed) {
@@ -220,12 +321,39 @@
       '&vcon=meet';
   }
 
+  function fmtWhen(data) {
+    try {
+      var p = data.date.split('-'), t = data.time.split(':');
+      var d = new Date(+p[0], +p[1] - 1, +p[2], +t[0], +t[1]);
+      return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ' at ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    } catch (e) { return data.date + ' ' + data.time; }
+  }
+  function showMeet(form, link, email) {
+    var box = $('.meet-done', form); if (!box) return;
+    var esc = function (x) { return String(x || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var safe = /^https:\/\/meet\.google\.com\//.test(link || '') ? link : '';
+    box.innerHTML = (safe
+      ? '<span class="md-l">Your Google Meet link</span>' +
+        '<div class="md-row"><a class="md-link" href="' + esc(safe) + '" target="_blank" rel="noopener">' + esc(safe.replace('https://', '')) + '</a>' +
+        '<button type="button" class="md-copy">Copy</button></div>'
+      : '') +
+      '<p>Please keep this link for your call. A copy has also been emailed to <b>' + esc(email) + '</b> with a calendar invitation. If you can\'t find it in your inbox, please check your spam folder.</p>';
+    box.hidden = false;
+    var cp = $('.md-copy', box);
+    cp && cp.addEventListener('click', function () {
+      var ok = function () { cp.textContent = 'Copied'; setTimeout(function () { cp.textContent = 'Copy'; }, 2000); };
+      if (navigator.clipboard) navigator.clipboard.writeText(safe).then(ok, function () {}); else { var ta = document.createElement('textarea'); ta.value = safe; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) {} ta.remove(); }
+    });
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
   // Forms -> Google Apps Script backend (fallback: FormSubmit email)
   $$('form[data-form]').forEach(function (form) {
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var msg = $('.form-msg', form), btn = $('button[type="submit"]', form);
       msg.className = 'form-msg';
+      var mdb = $('.meet-done', form); if (mdb) { mdb.hidden = true; mdb.innerHTML = ''; }
       if (!form.checkValidity()) { msg.textContent = 'Please fill in the required fields.'; msg.classList.add('err'); form.reportValidity && form.reportValidity(); return; }
       var data = {};
       new FormData(form).forEach(function (v, k) { data[k] = v; });
@@ -259,12 +387,14 @@
         fetch(C.scriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
           .then(function (r) { return r.json(); }).then(function (res) {
             if (!res.ok) { msg.textContent = res.error || 'Something went wrong. Please try again or WhatsApp us.'; msg.classList.add('err'); return; }
+            var when = kind === 'meeting' ? fmtWhen(data) : '';
             form.reset();
             $$('input[name="timezone"]', form).forEach(function (el) { el.value = tz; });
             msg.textContent = kind === 'meeting'
-              ? 'Booked! A Google Calendar invitation with your Google Meet link is on its way to your inbox.'
+              ? 'Booked! Your call is confirmed for ' + when + '.'
               : 'Thank you! We received your message and will reply within a few hours.';
             msg.classList.add('ok');
+            if (kind === 'meeting') showMeet(form, res.meetLink, data.email);
           }).catch(function () { msg.textContent = 'Something went wrong. Please try again or WhatsApp us.'; msg.classList.add('err'); })
           .then(done);
         return;
