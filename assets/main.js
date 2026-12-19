@@ -94,7 +94,7 @@
   };
   document.addEventListener('click', function (ev) {
     var a = ev.target.closest && ev.target.closest('a[href="#contact"]'); if (!a) return;
-    if (!document.getElementById('contact')) return;
+    if (!document.getElementById('contact')) { ev.preventDefault(); location.href = '/contact/#contact'; return; }
     ev.preventDefault(); ev.stopImmediatePropagation();
     var menu = document.querySelector('.nav.open, body.menu-open'); if (menu) { var bg = document.querySelector('[data-burger], .burger'); bg && bg.click(); }
     flashForm(); history.replaceState(null, '', '#contact');
@@ -398,8 +398,9 @@
       if (!C.formEmail && !C.scriptUrl) {
         msg.textContent = 'Form email is not set up yet. Please message us on WhatsApp.'; msg.classList.add('err'); return;
       }
-      btn.disabled = true; var old = btn.textContent; btn.textContent = kind === 'meeting' ? 'Booking...' : 'Sending...';
-      var done = function () { btn.disabled = false; btn.textContent = old; };
+      var bl = btn.querySelector('.bl') || btn;
+      btn.disabled = true; var old = bl.textContent; bl.textContent = kind === 'meeting' ? 'Booking...' : 'Sending...';
+      var done = function () { btn.disabled = false; bl.textContent = old; };
       if (C.scriptUrl) {
         var body = { kind: kind, page: location.href };
         Object.keys(data).forEach(function (k) { body[k] = data[k]; });
@@ -441,4 +442,90 @@
       d.addEventListener('toggle', function () { if (d.open) $$('details', g).forEach(function (o) { if (o !== d) o.open = false; }); });
     });
   });
+})();
+
+// "Show more services" toggle
+(function () {
+  var b = document.querySelector('[data-more-services]'), box = document.getElementById('more-services');
+  if (!b || !box) return;
+  var lab = b.querySelector('.bl'), n = b.querySelector('.more-n');
+  b.addEventListener('click', function () {
+    var open = box.hidden;
+    if (open) { var wrapEl = b.closest('.svc-more-cta'); if (wrapEl) wrapEl.hidden = true; }
+    box.hidden = !open;
+    b.setAttribute('aria-expanded', open);
+    lab.textContent = open ? 'Show fewer services' : 'Show more services';
+    if (n) n.hidden = open;
+    if (open) {
+      Array.prototype.forEach.call(box.children, function (c, i) { c.style.animation = 'svcIn .6s cubic-bezier(.22,1,.36,1) ' + (i * 80) + 'ms both'; });
+    } else {
+      var sec = document.getElementById('services'); if (sec) sec.scrollIntoView({ block: 'start' });
+    }
+  });
+})();
+
+// Header: highlight the section in view (scroll-spy)
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.menu > a, .menu .dd'));
+  if (!links.length) return;
+  var onHome = location.pathname === '/' || /\/index\.html$/.test(location.pathname);
+  var map = [];
+  document.querySelectorAll('.menu > a[href*="#"]').forEach(function (a) {
+    var u = new URL(a.href, location.href); if (u.pathname !== location.pathname) return;
+    var el = document.getElementById(u.hash.slice(1)); if (el) map.push({ a: a, el: el });
+  });
+  var homeA = document.querySelector('.menu > a:first-child'), dd = document.querySelector('.menu .dd');
+  var svc = document.getElementById('services');
+  if (!onHome || (!map.length && !svc)) return;
+  var set = function () {
+    var y = innerHeight * 0.35, cur = null, inSvc = false;
+    map.forEach(function (m) { var r = m.el.getBoundingClientRect(); if (r.top <= y && r.bottom > y) cur = m.a; });
+    if (svc) { var r = svc.getBoundingClientRect(); inSvc = r.top <= y && r.bottom > y; }
+    map.forEach(function (m) { m.a.classList.toggle('active', m.a === cur); });
+    if (dd) dd.classList.toggle('active', inSvc);
+    if (homeA) homeA.classList.toggle('active', !cur && !inSvc);
+  };
+  window.addEventListener('scroll', set, { passive: true }); window.addEventListener('resize', set); set();
+})();
+
+// Date fields: open the calendar when clicking anywhere in the field
+Array.prototype.forEach.call(document.querySelectorAll('input[type="date"]'), function (d) {
+  d.addEventListener('click', function () { try { if (d.showPicker) d.showPicker(); } catch (e) {} });
+});
+
+// Footer: show all services
+(function () {
+  var t = document.querySelector('[data-fs-toggle]'); if (!t) return;
+  t.addEventListener('click', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.foot .fs-more'), function (li) { li.hidden = false; });
+    t.parentNode.remove();
+  });
+})();
+// Hide floating WhatsApp at the bottom of the page (footer bottom in view)
+(function () {
+  var wa = document.querySelector('.wa-float'), bot = document.querySelector('.foot-bot');
+  if (!wa || !bot || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(function (es) { wa.classList.toggle('at-bottom', es[0].isIntersecting); }, { rootMargin: '0px 0px 120px 0px' }).observe(bot);
+})();
+
+// Header CTA: "Book a meeting" while on the first section, "Get a proposal" once scrolled past it
+(function () {
+  var b = document.querySelector('[data-cta]'); if (!b) return;
+  var lab = b.querySelector('.bl');
+  var bookHref = document.getElementById('book') ? '#book' : b.getAttribute('href');
+  var first = document.querySelector('main > section, main > .hero');
+  var state = true; // HTML starts as "Book a meeting"
+  var set = function () {
+    var past = first ? first.getBoundingClientRect().bottom < 90 : (window.scrollY || pageYOffset) > 600;
+    var top = !past;
+    if (top === state) return; state = top;
+    b.classList.add('swap');
+    setTimeout(function () {
+      lab.textContent = top ? 'Book a meeting' : 'Get a proposal';
+      b.setAttribute('href', top ? bookHref : '#contact');
+      b.classList.remove('swap');
+    }, 180);
+  };
+  if (document.getElementById('book')) b.setAttribute('href', '#book');
+  window.addEventListener('scroll', set, { passive: true }); set();
 })();
